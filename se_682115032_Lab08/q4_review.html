@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Q2 – Custom JS Validation</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <h1>Sign up</h1>
+    <form id="form" autocomplete="off" novalidate>
+      <label for="email">Email</label>
+      <input id="email" type="text" autocomplete="off" />
+      <span id="emailErr" class="erorr"></span><br />
+      <label for="password">Password</label>
+      <input id="password" type="text" autocomplete="new-password" />
+      <span id="pwdErr" class="erorr"></span><br />
+      <label><input id="terms" type="checkbox" /> I agree to Terms</label>
+      <p><button type="submit" id="submit">Create account</button></p>
+    </form>
+
+    <script>
+      // Get references to elements
+      let email = document.getElementById("email");
+      let pass = document.getElementById("password");
+      let sub = document.getElementById("submit");
+      let emailErr = document.getElementById("emailErr");
+      let pwdErr = document.getElementById("pwdErr");
+      let terms = document.getElementById("terms");
+      let form = document.getElementById("form");
+      sub.disabled = true;
+
+      function isEmailLike(v) {
+        const at = v.indexOf("@"),
+          dot = v.lastIndexOf(".");
+        return at > 0 && dot > at + 1 && dot < v.length - 1;
+      }
+      function validateEmail() {
+        let msg = "";
+        if (!email.value) msg = "Email is required";
+        else if (!isEmailLike(email.value)) msg = "Please enter a valid email";
+
+        emailErr.textContent = msg;
+        email.style.borderColor = msg ? "red" : "green";
+
+        return !msg;
+      }
+      function validatePassword() {
+        let msg = "";
+        if (!pass.value) msg = "Password is required";
+        else if (pass.value.length < 8) msg = "Must be at least 8 characters";
+        else if (!/\d/.test(pass.value)) msg = "Include at least one number";
+
+        pwdErr.textContent = msg;
+        pass.style.borderColor = msg ? "red" : "green";
+
+        return !msg;
+      }
+      function Updbtn() {
+        let valid = validateEmail() & validatePassword();
+        if (valid && terms.checked) {
+          sub.disabled = false;
+        } else {
+          sub.disabled = true;
+        }
+      }
+      terms.addEventListener("change", Updbtn);
+      sub.addEventListener("click", (e) => {
+        let valid = validateEmail() & validatePassword();
+        if (!valid) {
+          e.preventDefault();
+        }
+        e.preventDefault();
+        form.style.display = "none";
+        // Success message
+        const success = document.createElement("p");
+        success.innerHTML = "&#9989; Sign-up successful!";
+        success.style =
+          "background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; padding: 0.5em;";
+        document.body.appendChild(success);
+
+        // Review heading
+        const heading = document.createElement("h2");
+        heading.textContent = "Review";
+        heading.style = "margin-top: 1em;";
+        document.body.appendChild(heading);
+
+        // Email and password info
+        const emailRow = document.createElement("p");
+        emailRow.innerHTML =
+          `<strong>Email\t</strong>` + maskEmail(email.value);
+        document.body.appendChild(emailRow);
+
+        const pwdRow = document.createElement("p");
+        pwdRow.innerHTML =
+          "<strong>Password\t</strong> Not displayed (for your security)";
+        document.body.appendChild(pwdRow);
+      });
+      function maskEmail(raw) {
+        const parts = raw.split("@");
+        if (parts.length !== 2) return raw;
+        const [u, d] = parts;
+        const visible = Math.min(2, u.length);
+        return (
+          u.slice(0, visible) +
+          "*".repeat(Math.max(3, u.length - visible)) +
+          "@" +
+          d
+        );
+      }
+
+      //  Add event listeners for real-time validation
+      email.addEventListener("blur", validateEmail);
+      pass.addEventListener("blur", validatePassword);
+    </script>
+  </body>
+</html>
